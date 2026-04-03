@@ -1,5 +1,6 @@
 "use client"
 
+import { motion } from "framer-motion"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -9,9 +10,27 @@ import { calcInsights, calcMonthlyData } from "@/utils/calculations"
 import { formatCurrency } from "@/utils/helpers"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { TrendingUpIcon, TrendingDownIcon } from "lucide-react"
+import { TrendingUpIcon, TrendingDownIcon, LockIcon, PieChartIcon, ActivityIcon } from "lucide-react"
 import { BalanceTrendChart } from "@/components/charts/balance-trend-chart"
 import { CategoryPieChart } from "@/components/charts/category-pie-chart"
+
+// --- Animation Variants ---
+const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: { staggerChildren: 0.1 },
+    },
+}
+
+const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+        y: 0,
+        opacity: 1,
+        transition: { type: "spring", stiffness: 100, damping: 20 },
+    },
+}
 
 function InsightsContent() {
     const transactions = useStore((s) => s.transactions)
@@ -21,139 +40,196 @@ function InsightsContent() {
 
     if (!canView) {
         return (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-                <TrendingUpIcon className="size-12 text-muted-foreground mb-4 opacity-40" />
-                <h3 className="text-lg font-semibold">Insights Restricted</h3>
-                <p className="text-muted-foreground text-sm mt-1">You don't have access to view insights.</p>
-            </div>
+            <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: "spring", duration: 0.5 }}
+                className="flex flex-col items-center justify-center py-32 text-center"
+            >
+                <div className="relative mb-6">
+                    <div className="absolute inset-0 animate-pulse rounded-full bg-primary/10 blur-xl" />
+                    <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-border/50 bg-background/80 shadow-xl backdrop-blur-sm">
+                        <LockIcon className="size-8 text-muted-foreground/60" />
+                    </div>
+                </div>
+                <h3 className="text-xl font-bold tracking-tight text-foreground">Analytics Restricted</h3>
+                <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+                    You need elevated privileges to view workspace financial insights and trends.
+                </p>
+            </motion.div>
         )
     }
 
     const insights = calcInsights(transactions)
-    const monthly = calcMonthlyData(transactions)
-
+    const monthly = calcMonthlyData(transactions) // If not used yet, keep for future expansion
     const savingsNum = parseFloat(insights.savingsRate)
 
     return (
-        <div className="flex flex-col gap-6">
+        <motion.div
+            className="flex flex-col gap-6"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+        >
             {/* Summary Row */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardDescription>This Month Income</CardDescription>
-                        <CardTitle className="text-2xl">{formatCurrency(insights.thisMonth.income)}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex items-center gap-1.5 text-sm">
-                            {insights.incomeChange >= 0 ? (
-                                <TrendingUpIcon className="size-4 text-emerald-500" />
-                            ) : (
-                                <TrendingDownIcon className="size-4 text-red-500" />
-                            )}
-                            <span className={insights.incomeChange >= 0 ? "text-emerald-600" : "text-red-600"}>
-                                {insights.incomeChange >= 0 ? "+" : ""}{insights.incomeChange}% vs last month
-                            </span>
-                        </div>
-                    </CardContent>
-                </Card>
+                {/* Income Card */}
+                <motion.div variants={itemVariants}>
+                    <Card className="relative overflow-hidden border-border/40 bg-background/60 shadow-lg shadow-black/5 backdrop-blur-xl">
+                        <div className="absolute right-0 top-0 h-32 w-32 -translate-y-8 translate-x-8 rounded-full bg-emerald-500/5 blur-3xl" />
+                        <CardHeader className="pb-2">
+                            <CardDescription className="font-medium">This Month's Income</CardDescription>
+                            <CardTitle className="font-mono text-3xl tracking-tight text-foreground">
+                                {formatCurrency(insights.thisMonth.income)}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="flex items-center gap-2 text-sm">
+                                <div className={`flex size-6 items-center justify-center rounded-full ${insights.incomeChange >= 0 ? "bg-emerald-500/15" : "bg-red-500/15"}`}>
+                                    {insights.incomeChange >= 0 ? (
+                                        <TrendingUpIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    ) : (
+                                        <TrendingDownIcon className="size-3.5 text-red-600 dark:text-red-400" />
+                                    )}
+                                </div>
+                                <span className={`font-medium ${insights.incomeChange >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+                                    {insights.incomeChange >= 0 ? "+" : ""}{insights.incomeChange}%
+                                    <span className="text-muted-foreground font-normal ml-1">vs last month</span>
+                                </span>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </motion.div>
 
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardDescription>This Month Expenses</CardDescription>
-                        <CardTitle className="text-2xl">{formatCurrency(insights.thisMonth.expenses)}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex items-center gap-1.5 text-sm">
-                            {insights.expenseChange <= 0 ? (
-                                <TrendingDownIcon className="size-4 text-emerald-500" />
-                            ) : (
-                                <TrendingUpIcon className="size-4 text-red-500" />
-                            )}
-                            <span className={insights.expenseChange <= 0 ? "text-emerald-600" : "text-red-600"}>
-                                {insights.expenseChange > 0 ? "+" : ""}{insights.expenseChange}% vs last month
-                            </span>
-                        </div>
-                    </CardContent>
-                </Card>
+                {/* Expenses Card */}
+                <motion.div variants={itemVariants}>
+                    <Card className="relative overflow-hidden border-border/40 bg-background/60 shadow-lg shadow-black/5 backdrop-blur-xl">
+                        <div className="absolute right-0 top-0 h-32 w-32 -translate-y-8 translate-x-8 rounded-full bg-red-500/5 blur-3xl" />
+                        <CardHeader className="pb-2">
+                            <CardDescription className="font-medium">This Month's Expenses</CardDescription>
+                            <CardTitle className="font-mono text-3xl tracking-tight text-foreground">
+                                {formatCurrency(insights.thisMonth.expenses)}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="flex items-center gap-2 text-sm">
+                                <div className={`flex size-6 items-center justify-center rounded-full ${insights.expenseChange <= 0 ? "bg-emerald-500/15" : "bg-red-500/15"}`}>
+                                    {insights.expenseChange <= 0 ? (
+                                        <TrendingDownIcon className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+                                    ) : (
+                                        <TrendingUpIcon className="size-3.5 text-red-600 dark:text-red-400" />
+                                    )}
+                                </div>
+                                <span className={`font-medium ${insights.expenseChange <= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+                                    {insights.expenseChange > 0 ? "+" : ""}{insights.expenseChange}%
+                                    <span className="text-muted-foreground font-normal ml-1">vs last month</span>
+                                </span>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </motion.div>
 
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardDescription>Savings Rate</CardDescription>
-                        <CardTitle className="text-2xl">{insights.savingsRate}%</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-sm text-muted-foreground">
-                            {savingsNum >= 20 ? (
-                                <span className="text-emerald-600 font-medium">✓ On track — target is 20%</span>
-                            ) : (
-                                <span className="text-amber-600 font-medium">⚠ Below target of 20%</span>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
+                {/* Savings Rate Card */}
+                <motion.div variants={itemVariants}>
+                    <Card className="relative overflow-hidden border-border/40 bg-primary/[0.02] shadow-lg shadow-black/5 backdrop-blur-xl">
+                        <div className="absolute right-0 top-0 h-32 w-32 -translate-y-8 translate-x-8 rounded-full bg-primary/10 blur-3xl" />
+                        <CardHeader className="pb-2">
+                            <CardDescription className="font-medium flex items-center gap-1.5">
+                                <ActivityIcon className="size-4 text-primary" />
+                                Savings Rate
+                            </CardDescription>
+                            <CardTitle className="font-mono text-3xl tracking-tight text-foreground">
+                                {insights.savingsRate}%
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-sm">
+                                {savingsNum >= 20 ? (
+                                    <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2 py-1 font-medium text-emerald-600 dark:text-emerald-400">
+                                        <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                        On track (20% Target)
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2 py-1 font-medium text-amber-600 dark:text-amber-400">
+                                        <span className="size-1.5 rounded-full bg-amber-500" />
+                                        Below 20% Target
+                                    </span>
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+                </motion.div>
             </div>
 
             {/* Charts Row */}
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+            <motion.div variants={itemVariants} className="grid grid-cols-1 gap-4 xl:grid-cols-3">
                 <div className="xl:col-span-2">
                     <BalanceTrendChart />
                 </div>
                 <div>
                     <CategoryPieChart />
                 </div>
-            </div>
+            </motion.div>
 
-            {/* Top Categories + Monthly Comparison */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Card>
+            {/* Bottom Data Row */}
+            <motion.div variants={itemVariants} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+                {/* Top Categories Card */}
+                <Card className="border-border/40 shadow-md shadow-black/5">
                     <CardHeader>
-                        <CardTitle>Top Expense Categories</CardTitle>
-                        <CardDescription>Your biggest spending areas</CardDescription>
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                            <PieChartIcon className="size-5 text-muted-foreground" />
+                            Top Expense Categories
+                        </CardTitle>
+                        <CardDescription>Your primary spending areas this period.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="space-y-3">
+                        <div className="space-y-5">
                             {insights.topCategories.map((cat: any, i: number) => (
-                                <div key={cat.name} className="flex items-center gap-3">
-                                    <span className="text-sm text-muted-foreground w-4">{i + 1}</span>
+                                <div key={cat.name} className="flex items-center gap-4 group">
+                                    <span className="font-mono text-xs font-medium text-muted-foreground w-4 text-right">0{i + 1}</span>
                                     <div className="flex-1">
-                                        <div className="flex justify-between mb-1">
-                                            <span className="text-sm font-medium">{cat.name}</span>
-                                            <span className="text-sm tabular-nums">{formatCurrency(cat.value)}</span>
+                                        <div className="flex justify-between mb-1.5">
+                                            <span className="text-sm font-medium text-foreground">{cat.name}</span>
+                                            <span className="font-mono text-sm tracking-tight text-foreground">{formatCurrency(cat.value)}</span>
                                         </div>
-                                        <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                                            <div
-                                                className="h-full rounded-full"
-                                                style={{
-                                                    width: `${cat.percentage}%`,
-                                                    backgroundColor: cat.color,
-                                                }}
+                                        <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
+                                            <motion.div
+                                                initial={{ width: 0 }}
+                                                animate={{ width: `${cat.percentage}%` }}
+                                                transition={{ duration: 1, type: "spring", bounce: 0 }}
+                                                className="h-full rounded-full shadow-sm"
+                                                style={{ backgroundColor: cat.color }}
                                             />
                                         </div>
                                     </div>
-                                    <span className="text-xs text-muted-foreground w-10 text-right">{cat.percentage}%</span>
+                                    <span className="font-mono text-xs font-medium text-muted-foreground w-12 text-right">
+                                        {cat.percentage}%
+                                    </span>
                                 </div>
                             ))}
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card>
+                {/* Monthly Comparison Card */}
+                <Card className="border-border/40 shadow-md shadow-black/5">
                     <CardHeader>
-                        <CardTitle>Monthly Comparison</CardTitle>
-                        <CardDescription>This month vs last month</CardDescription>
+                        <CardTitle className="text-lg">Period Comparison</CardTitle>
+                        <CardDescription>Current month versus previous month.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="space-y-4">
+                        <div className="space-y-1">
                             {[
                                 {
-                                    label: "Income",
+                                    label: "Gross Income",
                                     this: insights.thisMonth.income,
                                     last: insights.lastMonth.income,
                                     change: insights.incomeChange,
                                     positive: true,
                                 },
                                 {
-                                    label: "Expenses",
+                                    label: "Total Expenses",
                                     this: insights.thisMonth.expenses,
                                     last: insights.lastMonth.expenses,
                                     change: insights.expenseChange,
@@ -168,52 +244,56 @@ function InsightsContent() {
                                         : 0,
                                     positive: true,
                                 },
-                            ].map((row) => (
-                                <div key={row.label} className="flex items-start justify-between gap-4">
+                            ].map((row, index) => (
+                                <div key={row.label} className={`flex items-center justify-between rounded-lg p-3 transition-colors hover:bg-muted/30 ${index !== 2 ? "border-b border-border/30" : ""}`}>
                                     <div>
-                                        <p className="text-sm text-muted-foreground">{row.label}</p>
-                                        <p className="font-semibold tabular-nums">{formatCurrency(row.this)}</p>
-                                        <p className="text-xs text-muted-foreground">Last: {formatCurrency(row.last)}</p>
+                                        <p className="text-sm font-medium text-foreground">{row.label}</p>
+                                        <p className="text-xs text-muted-foreground mt-0.5">Prev: <span className="font-mono">{formatCurrency(row.last)}</span></p>
                                     </div>
-                                    <Badge
-                                        variant="outline"
-                                        className={
-                                            (row.positive ? Number(row.change) >= 0 : Number(row.change) <= 0)
-                                                ? "text-emerald-600 border-emerald-200 bg-emerald-50 dark:bg-emerald-950"
-                                                : "text-red-600 border-red-200 bg-red-50 dark:bg-red-950"
-                                        }
-                                    >
-                                        {Number(row.change) >= 0 ? "+" : ""}{row.change}%
-                                    </Badge>
+                                    <div className="text-right flex flex-col items-end gap-1">
+                                        <p className="font-mono font-semibold tracking-tight text-foreground">{formatCurrency(row.this)}</p>
+                                        <Badge
+                                            variant="outline"
+                                            className={`h-5 rounded-md px-1.5 font-mono text-[10px] uppercase tracking-wider ${(row.positive ? Number(row.change) >= 0 : Number(row.change) <= 0)
+                                                    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                                    : "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400"
+                                                }`}
+                                        >
+                                            {Number(row.change) >= 0 ? "+" : ""}{row.change}%
+                                        </Badge>
+                                    </div>
                                 </div>
                             ))}
                         </div>
                     </CardContent>
                 </Card>
-            </div>
-        </div>
+
+            </motion.div>
+        </motion.div>
     )
 }
 
 export default function InsightsPage() {
     return (
         <SidebarProvider
-            style={
-                {
-                    "--sidebar-width": "calc(var(--spacing) * 72)",
-                    "--header-height": "calc(var(--spacing) * 12)",
-                } as React.CSSProperties
-            }
+            style={{
+                "--sidebar-width": "calc(var(--spacing) * 72)",
+                "--header-height": "calc(var(--spacing) * 12)",
+            } as React.CSSProperties}
         >
             <AppSidebar variant="inset" />
-            <SidebarInset>
+            <SidebarInset className="bg-gradient-to-br from-background via-background to-muted/20">
                 <SiteHeader title="Insights" />
-                <div className="flex flex-1 flex-col">
-                    <div className="flex flex-col gap-4 p-4 md:p-6">
-                        <div>
-                            <h2 className="text-xl font-semibold">Financial Insights</h2>
-                            <p className="text-sm text-muted-foreground">Deep dive into your spending and saving patterns</p>
-                        </div>
+                <div className="flex flex-1 flex-col relative z-10">
+                    <div className="flex flex-col gap-6 p-4 md:p-8">
+                        <motion.div
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4 }}
+                        >
+                            <h2 className="text-2xl font-bold tracking-tight text-foreground">Analytics & Trends</h2>
+                            <p className="text-sm text-muted-foreground mt-1">Deep dive into your spending velocity and savings health.</p>
+                        </motion.div>
                         <InsightsContent />
                     </div>
                 </div>

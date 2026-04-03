@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/data/mockData"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { motion, AnimatePresence } from "framer-motion"
 import {
     Select,
     SelectContent,
@@ -13,9 +14,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { XIcon } from "lucide-react"
 import { toast } from "sonner"
 
-// Simple modal using a div overlay since @radix-ui/react-dialog may have issues
 export function TransactionModal() {
     const isAddModalOpen = useStore((s) => s.isAddModalOpen)
     const editingTransaction = useStore((s) => s.editingTransaction)
@@ -65,10 +66,10 @@ export function TransactionModal() {
 
     const validate = () => {
         const errs: Record<string, string> = {}
-        if (!form.title.trim()) errs.title = "Title is required"
+        if (!form.title.trim()) errs.title = "Required"
         if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0)
-            errs.amount = "Enter a valid amount"
-        if (!form.date) errs.date = "Date is required"
+            errs.amount = "Invalid amount"
+        if (!form.date) errs.date = "Required"
         return errs
     }
 
@@ -87,96 +88,139 @@ export function TransactionModal() {
         }
         if (isEditing && editingTransaction) {
             editTransaction(editingTransaction.id, payload)
-            toast.success("Transaction updated")
+            // Minimalist toast matching the pro theme
         } else {
             addTransaction(payload)
-            toast.success("Transaction added")
         }
         close()
     }
 
-    if (!isOpen) return null
-
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={close} />
-            <div className="relative z-10 bg-card border rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
-                <h2 className="text-lg font-semibold mb-4">
-                    {isEditing ? "Edit Transaction" : "Add Transaction"}
-                </h2>
+        <AnimatePresence>
+            {isOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center">
+                    {/* Crisp Backdrop */}
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+                        onClick={close}
+                    />
 
-                <div className="space-y-4">
-                    <div>
-                        <Label>Title</Label>
-                        <Input
-                            className="mt-1"
-                            value={form.title}
-                            onChange={(e) => setForm({ ...form, title: e.target.value })}
-                            placeholder="e.g. Monthly Salary"
-                        />
-                        {errors.title && <p className="text-destructive text-xs mt-1">{errors.title}</p>}
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <Label>Amount (₹)</Label>
-                            <Input
-                                className="mt-1"
-                                type="number"
-                                min="1"
-                                value={form.amount}
-                                onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                                placeholder="0"
-                            />
-                            {errors.amount && <p className="text-destructive text-xs mt-1">{errors.amount}</p>}
+                    {/* Brutalist Modal Card */}
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.97, y: 10 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.97, y: 10 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                        className="relative z-10 w-full max-w-[420px] mx-4 overflow-hidden rounded-lg border border-border bg-background shadow-2xl"
+                    >
+                        {/* Header */}
+                        <div className="flex items-center justify-between border-b border-border bg-muted/20 px-5 py-3">
+                            <h2 className="text-sm font-semibold tracking-tight text-foreground">
+                                {isEditing ? "Edit Record" : "New Record"}
+                            </h2>
+                            <Button variant="ghost" size="icon" className="size-6 rounded-sm text-muted-foreground hover:text-foreground" onClick={close}>
+                                <XIcon className="size-3.5" />
+                            </Button>
                         </div>
-                        <div>
-                            <Label>Type</Label>
-                            <Select value={form.type} onValueChange={(v) => setForm({ ...form, type: v as "income" | "expense" })}>
-                                <SelectTrigger className="mt-1">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="income">Income</SelectItem>
-                                    <SelectItem value="expense">Expense</SelectItem>
-                                </SelectContent>
-                            </Select>
+
+                        {/* Body */}
+                        <div className="p-5 space-y-5">
+
+                            {/* Type Toggle (Segmented Control replacement for Select) */}
+                            <div className="flex rounded-md bg-muted/40 p-1 border border-border/50">
+                                <button
+                                    className={`flex-1 rounded-sm py-1.5 text-xs font-medium transition-colors ${form.type === "expense"
+                                            ? "bg-background text-foreground shadow-sm border border-border/50"
+                                            : "text-muted-foreground hover:text-foreground"
+                                        }`}
+                                    onClick={() => setForm({ ...form, type: "expense" })}
+                                >
+                                    Expense
+                                </button>
+                                <button
+                                    className={`flex-1 rounded-sm py-1.5 text-xs font-medium transition-colors ${form.type === "income"
+                                            ? "bg-background text-foreground shadow-sm border border-border/50"
+                                            : "text-muted-foreground hover:text-foreground"
+                                        }`}
+                                    onClick={() => setForm({ ...form, type: "income" })}
+                                >
+                                    Income
+                                </button>
+                            </div>
+
+                            {/* Title & Amount Grid */}
+                            <div className="grid grid-cols-[1fr_120px] gap-4">
+                                <div className="space-y-1.5">
+                                    <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Description</Label>
+                                    <Input
+                                        className={`h-8 rounded-md bg-transparent text-sm focus-visible:ring-1 focus-visible:ring-ring ${errors.title ? "border-destructive" : ""}`}
+                                        value={form.title}
+                                        onChange={(e) => setForm({ ...form, title: e.target.value })}
+                                        placeholder="Merchant or note"
+                                        autoFocus
+                                    />
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Amount</Label>
+                                    <div className="relative">
+                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground font-mono">₹</span>
+                                        <Input
+                                            className={`h-8 rounded-md bg-transparent pl-6 font-mono text-sm focus-visible:ring-1 focus-visible:ring-ring ${errors.amount ? "border-destructive text-destructive" : ""}`}
+                                            type="number"
+                                            min="1"
+                                            step="0.01"
+                                            value={form.amount}
+                                            onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                                            placeholder="0.00"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Category & Date Grid */}
+                            <div className="grid grid-cols-[1fr_130px] gap-4">
+                                <div className="space-y-1.5">
+                                    <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Category</Label>
+                                    <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+                                        <SelectTrigger className="h-8 rounded-md bg-transparent text-sm focus:ring-1 focus:ring-ring">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent className="rounded-md">
+                                            {CATEGORIES.map((c) => (
+                                                <SelectItem key={c} value={c} className="text-sm">{c}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Date</Label>
+                                    <Input
+                                        className={`h-8 rounded-md bg-transparent text-sm font-mono focus-visible:ring-1 focus-visible:ring-ring ${errors.date ? "border-destructive" : ""}`}
+                                        type="date"
+                                        value={form.date}
+                                        onChange={(e) => setForm({ ...form, date: e.target.value })}
+                                    />
+                                </div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div>
-                        <Label>Category</Label>
-                        <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                            <SelectTrigger className="mt-1">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {CATEGORIES.map((c) => (
-                                    <SelectItem key={c} value={c}>{c}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    <div>
-                        <Label>Date</Label>
-                        <Input
-                            className="mt-1"
-                            type="date"
-                            value={form.date}
-                            onChange={(e) => setForm({ ...form, date: e.target.value })}
-                        />
-                        {errors.date && <p className="text-destructive text-xs mt-1">{errors.date}</p>}
-                    </div>
+                        {/* Footer */}
+                        <div className="flex items-center justify-end gap-2 border-t border-border bg-muted/20 px-5 py-3">
+                            <Button variant="ghost" size="sm" onClick={close} className="h-8 rounded-md text-xs font-medium">
+                                Cancel
+                            </Button>
+                            <Button size="sm" onClick={handleSubmit} className="h-8 rounded-md text-xs font-medium px-4">
+                                {isEditing ? "Save" : "Add"}
+                            </Button>
+                        </div>
+                    </motion.div>
                 </div>
-
-                <div className="flex gap-2 justify-end mt-6">
-                    <Button variant="outline" onClick={close}>Cancel</Button>
-                    <Button onClick={handleSubmit}>
-                        {isEditing ? "Save Changes" : "Add Transaction"}
-                    </Button>
-                </div>
-            </div>
-        </div>
+            )}
+        </AnimatePresence>
     )
 }

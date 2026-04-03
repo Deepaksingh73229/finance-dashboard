@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 import { ThemeProvider } from "@/components/themes/theme-provider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Premium, geometric sans-serif for headings and general UI text
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Crisp, technical monospace specifically for financial numbers, balances, and IDs
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "FinFlow — Finance Dashboard",
-  description: "Modern finance dashboard for tracking income, expenses, and insights.",
+  title: "FinFlow — Premium Finance Dashboard",
+  description: "Modern, high-performance finance dashboard for tracking income, expenses, and insights.",
 };
 
 export default function RootLayout({
@@ -24,9 +28,24 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  
+  // Added scroll-smooth to the HTML tag for luxurious anchor link navigation
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}>
+    <html lang="en" suppressHydrationWarning className="scroll-smooth">
+      <body 
+        className={`
+          ${jakarta.variable} 
+          ${jetbrainsMono.variable} 
+          min-h-screen 
+          bg-background 
+          text-foreground 
+          font-sans 
+          antialiased 
+          overflow-x-hidden
+          selection:bg-primary/20 
+          selection:text-primary
+        `}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
