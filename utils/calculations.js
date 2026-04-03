@@ -1,5 +1,5 @@
 import { getMonthName } from "./helpers";
-import { CATEGORY_COLORS } from "./mockData";
+import { CATEGORY_COLORS } from "@/data/mockData";
 
 export const calcSummary = (transactions) => {
     const income = transactions

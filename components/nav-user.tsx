@@ -1,9 +1,9 @@
 "use client"
 
+import { useStore } from "@/store/useStore"
 import {
   Avatar,
   AvatarFallback,
-  AvatarImage,
 } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -20,7 +20,9 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { EllipsisVerticalIcon, CircleUserRoundIcon, CreditCardIcon, BellIcon, LogOutIcon } from "lucide-react"
+import { EllipsisVerticalIcon, ShieldIcon, EyeIcon } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { toast } from "sonner"
 
 export function NavUser({
   user,
@@ -32,6 +34,16 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
+  const role = useStore((s) => s.role)
+  const setRole = useStore((s) => s.setRole)
+
+  const handleRoleSwitch = (newRole: "admin" | "viewer") => {
+    if (newRole === role) return
+    setRole(newRole)
+    toast.info(`Switched to ${newRole} role`)
+  }
+
+  const initials = user.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
 
   return (
     <SidebarMenu>
@@ -42,15 +54,14 @@ export function NavUser({
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="h-8 w-8 rounded-lg grayscale">
-                <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+              <Avatar className="h-8 w-8 rounded-lg">
+                <AvatarFallback className="rounded-lg text-xs font-semibold">
+                  {initials}
+                </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {user.email}
-                </span>
+                <span className="truncate text-xs text-muted-foreground">{user.email}</span>
               </div>
               <EllipsisVerticalIcon className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -61,44 +72,25 @@ export function NavUser({
             align="end"
             sideOffset={4}
           >
-            <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage src={user.avatar} alt={user.name} />
-                  <AvatarFallback className="rounded-lg">CN</AvatarFallback>
-                </Avatar>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {user.email}
-                  </span>
-                </div>
-              </div>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-xs text-muted-foreground">Switch Role</DropdownMenuLabel>
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <CircleUserRoundIcon
-                />
-                Account
+              <DropdownMenuItem
+                onClick={() => handleRoleSwitch("admin")}
+                className={role === "admin" ? "bg-muted" : ""}
+              >
+                <ShieldIcon className="size-4" />
+                Admin
+                {role === "admin" && <Badge variant="outline" className="ml-auto text-xs">Active</Badge>}
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <CreditCardIcon
-                />
-                Billing
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <BellIcon
-                />
-                Notifications
+              <DropdownMenuItem
+                onClick={() => handleRoleSwitch("viewer")}
+                className={role === "viewer" ? "bg-muted" : ""}
+              >
+                <EyeIcon className="size-4" />
+                Viewer
+                {role === "viewer" && <Badge variant="outline" className="ml-auto text-xs">Active</Badge>}
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <LogOutIcon
-              />
-              Log out
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

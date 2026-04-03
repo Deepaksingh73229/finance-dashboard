@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { mockTransactions } from "@/utils/mockData";
+import { mockTransactions } from "@/data/mockData";
 import { nanoid } from "@/utils/helpers";
 
 const defaultFeatureFlags = {
