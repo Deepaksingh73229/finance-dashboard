@@ -1,6 +1,6 @@
 "use client"
 
-import { motion, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence, type Variants } from "framer-motion"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -45,7 +45,7 @@ const FLAG_CONFIG = [
 ]
 
 // --- Animation Variants ---
-const containerVariants = {
+const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
         opacity: 1,
@@ -53,7 +53,7 @@ const containerVariants = {
     },
 }
 
-const itemVariants = {
+const itemVariants: Variants = {
     hidden: { y: 20, opacity: 0, filter: "blur(4px)" },
     visible: {
         y: 0,
@@ -212,7 +212,7 @@ export default function SettingsPage() {
             }
         >
             <AppSidebar variant="inset" />
-            <SidebarInset className="bg-gradient-to-b from-background to-muted/20">
+            <SidebarInset className="bg-linear-to-b from-background to-muted/20">
                 <SiteHeader title="Settings" />
                 <div className="flex flex-1 flex-col">
                     <div className="flex flex-col gap-6 p-4 md:p-8 relative z-10">

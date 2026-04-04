@@ -58,9 +58,9 @@ export function NavUser({
               size="lg"
               className="group relative h-14 overflow-hidden rounded-xl border border-transparent transition-all duration-300 hover:border-border/50 hover:bg-muted/40 hover:shadow-sm data-[state=open]:border-border/50 data-[state=open]:bg-muted/40 data-[state=open]:shadow-sm"
             >
-              {/* Premium Avatar with subtle ring and gradient */}
+              {/* Premium Avatar with subtle ring and linear */}
               <Avatar className="h-9 w-9 rounded-xl ring-2 ring-transparent transition-all duration-300 group-hover:ring-primary/20 group-data-[state=open]:ring-primary/30">
-                <AvatarFallback className="rounded-xl bg-gradient-to-br from-primary to-primary/80 text-xs font-bold text-primary-foreground shadow-inner">
+                <AvatarFallback className="rounded-xl bg-linear-to-br from-primary to-primary/80 text-xs font-bold text-primary-foreground shadow-inner">
                   {initials}
                 </AvatarFallback>
               </Avatar>

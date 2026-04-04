@@ -1,6 +1,6 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { motion, type Variants } from "framer-motion"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { SectionCards } from "@/components/section-cards"
@@ -17,7 +17,7 @@ import { Toaster } from "@/components/ui/sonner"
 
 // --- Animation Variants ---
 // These create that premium, physics-based staggered entrance
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -28,7 +28,7 @@ const containerVariants = {
   },
 }
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { y: 20, opacity: 0, scale: 0.98 },
   visible: {
     y: 0,
@@ -55,8 +55,8 @@ export default function Page() {
     >
       <AppSidebar variant="inset" />
 
-      {/* Added a subtle gradient background to the inset for a more premium canvas feel */}
-      <SidebarInset className="bg-gradient-to-br from-background to-muted/30">
+      {/* Added a subtle linear background to the inset for a more premium canvas feel */}
+      <SidebarInset className="bg-linear-to-br from-background to-muted/30">
         <SiteHeader title="Dashboard" />
 
         <div className="flex flex-1 flex-col relative z-10">
@@ -81,10 +81,10 @@ export default function Page() {
                 className="px-4 lg:px-6 grid grid-cols-1 gap-4 xl:grid-cols-3"
                 variants={itemVariants}
               >
-                <div className="xl:col-span-2">
+                <div className="min-w-0 xl:col-span-2">
                   <BalanceTrendChart />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <CategoryPieChart />
                 </div>
               </motion.div>

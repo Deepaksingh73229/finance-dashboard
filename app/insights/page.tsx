@@ -1,6 +1,6 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { motion, type Variants } from "framer-motion"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -15,7 +15,7 @@ import { BalanceTrendChart } from "@/components/charts/balance-trend-chart"
 import { CategoryPieChart } from "@/components/charts/category-pie-chart"
 
 // --- Animation Variants ---
-const containerVariants = {
+const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
         opacity: 1,
@@ -23,7 +23,7 @@ const containerVariants = {
     },
 }
 
-const itemVariants = {
+const itemVariants: Variants = {
     hidden: { y: 20, opacity: 0 },
     visible: {
         y: 0,
@@ -163,10 +163,10 @@ function InsightsContent() {
 
             {/* Charts Row */}
             <motion.div variants={itemVariants} className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-                <div className="xl:col-span-2">
+                <div className="min-w-0 xl:col-span-2">
                     <BalanceTrendChart />
                 </div>
-                <div>
+                <div className="min-w-0">
                     <CategoryPieChart />
                 </div>
             </motion.div>
@@ -282,7 +282,7 @@ export default function InsightsPage() {
             } as React.CSSProperties}
         >
             <AppSidebar variant="inset" />
-            <SidebarInset className="bg-gradient-to-br from-background via-background to-muted/20">
+            <SidebarInset className="bg-linear-to-br from-background via-background to-muted/20">
                 <SiteHeader title="Insights" />
                 <div className="flex flex-1 flex-col relative z-10">
                     <div className="flex flex-col gap-6 p-4 md:p-8">

@@ -1,6 +1,6 @@
 "use client"
 
-import { motion } from "framer-motion"
+import { motion, type Variants } from "framer-motion"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { TransactionList } from "@/components/transactions/transaction-list"
@@ -13,7 +13,7 @@ import { useStore } from "@/store/useStore"
 import { PlusIcon } from "lucide-react"
 
 // --- Animation Variants ---
-const containerVariants = {
+const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
         opacity: 1,
@@ -21,7 +21,7 @@ const containerVariants = {
     },
 }
 
-const itemVariants = {
+const itemVariants: Variants = {
     hidden: { y: 15, opacity: 0 },
     visible: {
         y: 0,
@@ -71,7 +71,7 @@ export default function TransactionsPage() {
             <AppSidebar variant="inset" />
 
             {/* Premium canvas background matching the rest of the app */}
-            <SidebarInset className="bg-gradient-to-br from-background via-background to-muted/20">
+            <SidebarInset className="bg-linear-to-br from-background via-background to-muted/20">
                 <SiteHeader title="Transactions" />
 
                 <div className="flex flex-1 flex-col">

@@ -28,7 +28,7 @@ export function BalanceTrendChart() {
     const CustomTooltip = ({ active, payload, label }: any) => {
         if (!active || !payload?.length) return null
         return (
-            <div className="min-w-[160px] rounded-xl border border-border/50 bg-background/80 p-4 shadow-xl shadow-black/10 backdrop-blur-xl">
+            <div className="min-w-40 rounded-xl border border-border/50 bg-background/80 p-4 shadow-xl shadow-black/10 backdrop-blur-xl">
                 <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">{label}</p>
                 <div className="space-y-2.5">
                     {payload.map((entry: any) => (
@@ -77,10 +77,16 @@ export function BalanceTrendChart() {
 
             <CardContent className="flex-1 pb-4">
                 {/* Adjusted height to fill the flex container */}
-                <ResponsiveContainer width="100%" height={320}>
+                <ResponsiveContainer
+                    width="100%"
+                    height={320}
+                    minWidth={0}
+                    minHeight={320}
+                    initialDimension={{ width: 640, height: 320 }}
+                >
                     <AreaChart data={data} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
                         <defs>
-                            {/* Luxury Gradients - steeper fade out */}
+                            {/* Luxury linears - steeper fade out */}
                             <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor={incomeColor} stopOpacity={0.4} />
                                 <stop offset="60%" stopColor={incomeColor} stopOpacity={0.05} />

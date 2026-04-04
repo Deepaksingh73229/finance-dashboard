@@ -49,6 +49,15 @@ interface TransactionListProps {
   showViewAll?: boolean
 }
 
+type TransactionItem = {
+  id: string
+  date: string | number | Date
+  title: string
+  category: string
+  type: "income" | "expense"
+  amount: number
+}
+
 export function TransactionList({ limit, showAddButton = false, showViewAll = false }: TransactionListProps) {
   const role = useStore((s) => s.role)
   const featureFlags = useStore((s) => s.featureFlags)
@@ -61,7 +70,7 @@ export function TransactionList({ limit, showAddButton = false, showViewAll = fa
   const undoDelete = useStore((s) => s.undoDelete)
   const transactions = useStore((s) => s.transactions)
 
-  const allFiltered = useFilteredTransactions()
+  const allFiltered = useFilteredTransactions() as TransactionItem[]
   const displayed = limit ? allFiltered.slice(0, limit) : allFiltered
 
   const canAdd = role === "admin" || featureFlags.canAdd

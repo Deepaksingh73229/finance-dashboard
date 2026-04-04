@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useStore, useUnreadCount } from "@/store/useStore"
-import { motion } from "framer-motion" // Added Framer Motion
+import { motion } from "framer-motion"
 
 import { NavUser } from "@/components/nav-user"
 import {
@@ -52,13 +52,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton asChild className="data-[slot=sidebar-menu-button]:p-1.5! hover:bg-transparent">
               <Link href="/" className="flex items-center gap-3">
-                {/* Upgraded Logo: Gradient box with glowing shadow */}
-                <div className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/80 shadow-lg shadow-primary/20">
+                
+                <div className="flex size-8 items-center justify-center rounded-xl bg-linear-to-br from-primary to-primary/80 shadow-lg shadow-primary/20">
                   <CommandIcon className="size-4 text-primary-foreground" />
                 </div>
-                {/* Upgraded Typography: Gradient text with tight tracking */}
-                <span className="bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-lg font-bold tracking-tight text-transparent">
-                  FinFlow
+                
+                <span className="bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-lg font-bold tracking-tight text-transparent">
+                  Finance
                 </span>
               </Link>
             </SidebarMenuButton>
@@ -80,7 +80,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     {isActive && (
                       <motion.div
                         layoutId="sidebar-active-indicator"
-                        className="absolute inset-0 rounded-lg bg-gradient-to-r from-primary/10 to-transparent border-l-2 border-primary"
+                        className="absolute inset-0 rounded-lg bg-linear-to-r from-primary/10 to-transparent border-l-2 border-primary"
                         initial={false}
                         transition={{
                           type: "spring",
@@ -130,15 +130,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     {pathname === "/settings" && (
                       <motion.div
                         layoutId="sidebar-active-indicator"
-                        className="absolute inset-0 rounded-lg bg-gradient-to-r from-primary/10 to-transparent border-l-2 border-primary"
+                        className="absolute inset-0 rounded-lg bg-linear-to-r from-primary/10 to-transparent border-l-2 border-primary"
                         initial={false}
                         transition={{ type: "spring", stiffness: 350, damping: 30 }}
                       />
                     )}
+
                     <Settings2Icon className={`relative z-10 size-[18px] shrink-0 transition-colors duration-300 ${
                         pathname === "/settings" ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
                       }`} 
                     />
+                    
                     <span className={`relative z-10 transition-colors duration-300 font-medium ${
                         pathname === "/settings" ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
                     }`}>

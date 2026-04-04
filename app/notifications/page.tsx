@@ -23,7 +23,7 @@ import {
     SparklesIcon,
 } from "lucide-react"
 
-// Upgraded config with richer gradients and shadow mappings
+// Upgraded config with richer linears and shadow mappings
 const TYPE_CONFIG: Record<string, { icon: any; color: string; bg: string }> = {
     transaction_add: { icon: PlusCircleIcon, color: "text-emerald-500", bg: "bg-emerald-500/15 ring-1 ring-emerald-500/20" },
     transaction_edit: { icon: PencilIcon, color: "text-blue-500", bg: "bg-blue-500/15 ring-1 ring-blue-500/20" },
@@ -32,8 +32,17 @@ const TYPE_CONFIG: Record<string, { icon: any; color: string; bg: string }> = {
     feature_change: { icon: ToggleLeftIcon, color: "text-amber-500", bg: "bg-amber-500/15 ring-1 ring-amber-500/20" },
 }
 
+type NotificationItem = {
+    id: string
+    type: string
+    read: boolean
+    message: string
+    actor?: string
+    timestamp: string | number | Date
+}
+
 function NotificationsContent() {
-    const notifications = useStore((s) => s.notifications)
+    const notifications = useStore((s) => s.notifications) as NotificationItem[]
     const role = useStore((s) => s.role)
     const markAllRead = useStore((s) => s.markAllRead)
     const markRead = useStore((s) => s.markRead)
@@ -117,7 +126,7 @@ function NotificationsContent() {
                                     {!notif.read && (
                                         <motion.div
                                             layoutId="unread-ribbon"
-                                            className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-primary/50"
+                                            className="absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b from-primary to-primary/50"
                                         />
                                     )}
 
@@ -172,7 +181,7 @@ export default function NotificationsPage() {
             } as React.CSSProperties}
         >
             <AppSidebar variant="inset" />
-            <SidebarInset className="bg-gradient-to-br from-background via-background to-muted/20">
+            <SidebarInset className="bg-linear-to-br from-background via-background to-muted/20">
                 <SiteHeader title="Notifications" />
                 <div className="flex flex-1 flex-col">
                     <div className="flex flex-col gap-6 p-4 md:p-8 relative z-10">

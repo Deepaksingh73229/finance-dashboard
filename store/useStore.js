@@ -23,7 +23,7 @@ const createNotification = (type, message, actor = null) => ({
 export const useStore = create(
     persist(
         (set, get) => ({
-            // ─── Role ────────────────────────────────────────────────────────
+            // Role
             role: "admin", // "admin" | "viewer"
 
             setRole: (role) => {
@@ -39,7 +39,7 @@ export const useStore = create(
                 );
             },
 
-            // ─── Feature Flags ───────────────────────────────────────────────
+            // Feature Flags
             featureFlags: { ...defaultFeatureFlags },
 
             setFeatureFlag: (key, value) => {
@@ -62,7 +62,7 @@ export const useStore = create(
                 );
             },
 
-            // ─── Transactions ────────────────────────────────────────────────
+            // Transactions
             transactions: mockTransactions,
 
             addTransaction: (tx) => {
@@ -123,7 +123,7 @@ export const useStore = create(
             },
             clearDeleted: () => set({ deletedTransaction: null, deletedAt: null }),
 
-            // ─── Filters ─────────────────────────────────────────────────────
+            // Filters
             filters: {
                 search: "",
                 category: "all",
@@ -148,7 +148,7 @@ export const useStore = create(
                     },
                 }),
 
-            // ─── Notifications ───────────────────────────────────────────────
+            // Notifications
             notifications: [],
 
             addNotification: (notification) =>
@@ -170,7 +170,7 @@ export const useStore = create(
 
             clearNotifications: () => set({ notifications: [] }),
 
-            // ─── UI State ────────────────────────────────────────────────────
+            // UI State
             isAddModalOpen: false,
             editingTransaction: null,
             isLoading: false,

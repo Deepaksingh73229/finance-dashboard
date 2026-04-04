@@ -62,7 +62,13 @@ export function CategoryPieChart() {
                         <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Expenses</span>
                     </div>
 
-                    <ResponsiveContainer width="100%" height="100%">
+                    <ResponsiveContainer
+                        width="100%"
+                        height="100%"
+                        minWidth={0}
+                        minHeight={220}
+                        initialDimension={{ width: 320, height: 220 }}
+                    >
                         <PieChart>
                             <Pie
                                 data={data}
