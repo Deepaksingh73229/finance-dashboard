@@ -180,7 +180,7 @@ export const useStore = create(
             setLoading: (loading) => set({ isLoading: loading }),
         }),
         {
-            name: "finflow-storage",
+            name: "finance-storage",
             storage: createJSONStorage(() => localStorage),
             partialize: (state) => ({
                 role: state.role,
